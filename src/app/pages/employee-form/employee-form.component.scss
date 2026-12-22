@@ -1,0 +1,15 @@
+.group-options {
+  max-height: min(8rem, 18vh);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.time-picker-popover {
+  position: absolute;
+  bottom: calc(100% + 0.25rem);
+  left: 0;
+  z-index: 1080;
+  min-width: 220px;
+  max-width: 100%;
+}

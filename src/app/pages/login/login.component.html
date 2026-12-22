@@ -1,0 +1,54 @@
+<div class="app-auth-page d-flex min-vh-100 flex-column">
+  <main class="container-fluid flex-grow-1 d-flex align-items-center justify-content-center p-3">
+  <section class="card border-0 shadow-sm rounded-4 col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4" aria-labelledby="login-title">
+    <div class="card-body p-4 p-md-5">
+      <div class="d-flex align-items-center gap-3">
+        <span class="badge text-bg-primary rounded-3 fs-6 p-2">EM</span>
+        <div class="d-flex flex-column">
+          <strong>EmployeeHub</strong>
+          <span class="text-body-secondary small">Admin Portal</span>
+        </div>
+      </div>
+
+      <div class="mt-4 mb-4">
+        <p class="text-primary fw-semibold mb-1">Welcome back</p>
+        <h1 id="login-title" class="h3 mb-0">Sign in to your account</h1>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="submit()" (input)="clearLoginError()" novalidate>
+        <div class="mb-3">
+          <label for="username" class="form-label fw-semibold">Username</label>
+          <input id="username" class="form-control" type="text" formControlName="username" autocomplete="username" placeholder="Enter your username" />
+          @if (loginForm.controls.username.touched && loginForm.controls.username.invalid) {
+            <small class="text-danger">Username wajib diisi.</small>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label for="password" class="form-label fw-semibold">Password</label>
+          <div class="input-group">
+            <input id="password" class="form-control" [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="current-password" placeholder="Enter your password" />
+            <button class="btn btn-outline-secondary" type="button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Sembunyikan password' : 'Tampilkan password'">
+              {{ showPassword ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+            <small class="text-danger">Password wajib diisi.</small>
+          }
+        </div>
+
+        @if (loginError) {
+          <div class="alert alert-danger py-2" role="alert">{{ loginError }}</div>
+        }
+
+        <button class="btn btn-primary w-100 fw-semibold" type="submit">Sign in</button>
+      </form>
+
+      <p class="text-center text-body-secondary small mt-4 mb-0">
+        <strong class="d-block text-body">Demo account</strong>
+        admin / admin123
+      </p>
+    </div>
+  </section>
+  </main>
+</div>

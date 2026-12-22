@@ -1,0 +1,55 @@
+<main class="container py-4">
+  <div class="row justify-content-center">
+    <section class="card col-12 col-xl-10 border-0 shadow-sm rounded-3 overflow-hidden p-0">
+      @if (employee) {
+        <header class="d-flex align-items-center gap-3 p-3 p-md-4 border-bottom">
+          <button type="button" class="btn btn-outline-secondary btn-lg lh-1" (click)="back()" aria-label="Kembali">‹</button>
+          <div class="min-w-0">
+            <p class="small text-body-secondary mb-1">Employee Detail</p>
+            <h1 class="h4 mb-0 text-break">{{ employee.firstName }} {{ employee.lastName }}</h1>
+          </div>
+          <span class="badge rounded-pill ms-auto" [ngClass]="employee.status === 'Active' ? 'text-bg-success' : 'text-bg-warning'">{{ employee.status }}</span>
+        </header>
+
+        <div class="row g-0">
+          <div class="col-md-6 p-3 p-md-4 border-bottom">
+            <small class="d-block text-body-secondary mb-1">Username</small><strong>{{ employee.username }}</strong>
+          </div>
+          <div class="col-md-6 p-3 p-md-4 border-bottom">
+            <small class="d-block text-body-secondary mb-1">First name</small><strong>{{ employee.firstName }}</strong>
+          </div>
+          <div class="col-md-6 p-3 p-md-4 border-bottom">
+            <small class="d-block text-body-secondary mb-1">Last name</small><strong>{{ employee.lastName }}</strong>
+          </div>
+          <div class="col-md-6 p-3 p-md-4 border-bottom">
+            <small class="d-block text-body-secondary mb-1">Email</small><strong class="text-break">{{ employee.email }}</strong>
+          </div>
+          <div class="col-md-6 p-3 p-md-4 border-bottom">
+            <small class="d-block text-body-secondary mb-1">Birth date</small><strong>{{ formatDate(employee.birthDate) }}</strong>
+          </div>
+          <div class="col-md-6 p-3 p-md-4 border-bottom">
+            <small class="d-block text-body-secondary mb-1">Basic salary</small><strong class="text-success">{{ formatSalary(employee.basicSalary) }}</strong>
+          </div>
+          <div class="col-md-6 p-3 p-md-4 border-bottom">
+            <small class="d-block text-body-secondary mb-1">Status</small><strong>{{ employee.status }}</strong>
+          </div>
+          <div class="col-md-6 p-3 p-md-4 border-bottom">
+            <small class="d-block text-body-secondary mb-1">Group</small><strong>{{ employee.group }}</strong>
+          </div>
+          <div class="col-md-6 p-3 p-md-4 border-bottom">
+            <small class="d-block text-body-secondary mb-1">Description</small><strong>{{ formatDateTime(employee.description) }}</strong>
+          </div>
+        </div>
+
+        <footer class="d-flex justify-content-end p-3 p-md-4">
+          <button type="button" class="btn btn-primary px-4" (click)="back()">OK</button>
+        </footer>
+      } @else {
+        <div class="text-center p-5">
+          <h1 class="h4">Employee tidak ditemukan</h1>
+          <button type="button" class="btn btn-primary mt-2" (click)="back()">Kembali ke daftar</button>
+        </div>
+      }
+    </section>
+  </div>
+</main>

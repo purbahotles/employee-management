@@ -1,0 +1,99 @@
+<div>
+  <div class="px-3 pt-3 px-md-4 pt-md-4">
+    <p class="small text-body-secondary mb-1">Human Resources</p>
+    <h1 class="h3 mb-0">Employees</h1>
+  </div>
+  <section class="card border-0 shadow-sm rounded-3 overflow-hidden m-3 m-md-4">
+        <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-3 p-3 border-bottom">
+          <div class="d-flex flex-column flex-sm-row gap-2">
+            <div class="input-group">
+              <span class="input-group-text" aria-hidden="true">⌕</span>
+              <input class="form-control" type="search" [(ngModel)]="searchName" placeholder="Search name or username" aria-label="Search name" />
+            </div>
+            <input class="form-control" type="search" [(ngModel)]="searchStatus" placeholder="Search status" aria-label="Search status" />
+          </div>
+          <button class="btn btn-primary flex-shrink-0" type="button" routerLink="/employees/add">＋ Add Employee</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="small text-secondary text-nowrap text-center" [attr.aria-sort]="sortAria('id')"><button class="btn btn-link link-secondary text-decoration-none p-0 fw-semibold" type="button" (click)="sort('id')">ID <span aria-hidden="true">{{ sortArrow('id') }}</span></button></th>
+                <th class="small text-secondary text-nowrap" [attr.aria-sort]="sortAria('firstName')"><button class="btn btn-link link-secondary text-decoration-none p-0 fw-semibold" type="button" (click)="sort('firstName')">Employee <span aria-hidden="true">{{ sortArrow('firstName') }}</span></button></th>
+                <th class="small text-secondary text-nowrap" [attr.aria-sort]="sortAria('email')"><button class="btn btn-link link-secondary text-decoration-none p-0 fw-semibold" type="button" (click)="sort('email')">Email <span aria-hidden="true">{{ sortArrow('email') }}</span></button></th>
+                <th class="small text-secondary text-nowrap" [attr.aria-sort]="sortAria('group')"><button class="btn btn-link link-secondary text-decoration-none p-0 fw-semibold" type="button" (click)="sort('group')">Group <span aria-hidden="true">{{ sortArrow('group') }}</span></button></th>
+                <th class="small text-secondary text-nowrap" [attr.aria-sort]="sortAria('status')"><button class="btn btn-link link-secondary text-decoration-none p-0 fw-semibold" type="button" (click)="sort('status')">Status <span aria-hidden="true">{{ sortArrow('status') }}</span></button></th>
+                <th class="small text-secondary text-nowrap" [attr.aria-sort]="sortAria('basicSalary')"><button class="btn btn-link link-secondary text-decoration-none p-0 fw-semibold" type="button" (click)="sort('basicSalary')">Salary <span aria-hidden="true">{{ sortArrow('basicSalary') }}</span></button></th>
+                <th class="small text-secondary">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (employee of pagedEmployees; track employee.id) {
+                <tr
+                  class="employee-row"
+                  tabindex="0"
+                  [tooltip]="'Click to view ' + employee.firstName + ' ' + employee.lastName + ' details'"
+                  placement="top"
+                  container="body"
+                  [adaptivePosition]="true"
+                  [attr.aria-label]="'Click to view ' + employee.firstName + ' ' + employee.lastName + ' details'"
+                  (click)="openDetail(employee)"
+                  (keydown)="onRowKeydown($event, employee)">
+                  <td class="text-nowrap text-center">{{ employee.id }}</td>
+                  <td>
+                    <button class="btn btn-link link-dark text-decoration-none p-0 text-start" type="button" (click)="$event.stopPropagation(); openDetail(employee)">
+                      <strong>{{ employee.firstName }} {{ employee.lastName }}</strong>
+                    </button>
+                  </td>
+                  <td>{{ employee.email }}</td>
+                  <td>{{ employee.group }}</td>
+                  <td><span class="badge rounded-pill employee-status-badge" [ngClass]="employee.status === 'Active' ? 'text-bg-success' : 'text-bg-warning'">{{ employee.status }}</span></td>
+                  <td class="text-nowrap">{{ formatSalary(employee.basicSalary) }}</td>
+                  <td>
+                    <div class="d-flex flex-wrap gap-2">
+                      <button class="btn btn-outline-primary btn-sm text-nowrap employee-action-btn d-md-none" type="button" (click)="$event.stopPropagation(); openDetail(employee)">
+                        Detail
+                      </button>
+                      <button class="btn btn-outline-warning btn-sm text-nowrap employee-action-btn" type="button" (click)="$event.stopPropagation(); editEmployee(employee)">
+                        Edit
+                      </button>
+                      <button class="btn btn-outline-danger btn-sm text-nowrap employee-action-btn" type="button" (click)="$event.stopPropagation(); deleteEmployee(employee)">
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+              @if (!pagedEmployees.length) {
+                <tr><td class="text-center text-body-secondary py-5" colspan="7">Tidak ada employee yang sesuai pencarian.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="d-flex align-items-center flex-wrap gap-3 p-3 border-top">
+          <label class="d-flex align-items-center gap-2 me-auto mb-0 text-body-secondary small">
+            Rows per page
+            <select class="form-select form-select-sm w-auto" [(ngModel)]="pageSize">
+              <option [ngValue]="5">5</option>
+              <option [ngValue]="10">10</option>
+              <option [ngValue]="25">25</option>
+              <option [ngValue]="50">50</option>
+            </select>
+          </label>
+          <span class="text-body-secondary small">{{ filteredEmployees.length ? ((currentPage - 1) * pageSize) + 1 : 0 }}–{{ ((currentPage - 1) * pageSize) + pagedEmployees.length }} of {{ filteredEmployees.length }}</span>
+          <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-outline-secondary btn-lg d-inline-flex align-items-center justify-content-center" type="button" (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1" aria-label="Previous page">‹</button>
+            <span class="text-body-secondary small text-nowrap">Page {{ currentPage }} / {{ totalPages }}</span>
+            <button class="btn btn-outline-secondary btn-lg d-inline-flex align-items-center justify-content-center" type="button" (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages" aria-label="Next page">›</button>
+          </div>
+        </footer>
+  </section>
+</div>
+
+@if (notification) {
+  <div class="employee-notification alert position-fixed top-0 end-0 m-3 shadow" [ngClass]="notificationType === 'edit' ? 'alert-warning' : 'alert-danger'" role="status">
+    {{ notification }}
+  </div>
+}

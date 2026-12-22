@@ -1,0 +1,228 @@
+<main class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+      <header class="d-flex align-items-center gap-3 mb-4">
+        <button type="button" class="btn btn-outline-secondary btn-lg lh-1" (click)="cancel()" aria-label="Kembali">‹</button>
+        <div>
+          <p class="text-body-secondary small mb-1">Employee Management</p>
+          <h1 class="h3 mb-0">Add New Employee</h1>
+        </div>
+      </header>
+
+      <form [formGroup]="employeeForm" (ngSubmit)="save()" novalidate>
+        <section class="card border-0 shadow-sm rounded-3">
+          <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 p-md-4">
+            <strong>Personal &amp; Employment Information</strong>
+            <small class="text-body-secondary">All fields are required</small>
+          </div>
+
+          <div class="row g-3 p-3 p-md-4">
+            <div class="col-md-6">
+              <label for="username" class="form-label fw-semibold">Username</label>
+              <input id="username" class="form-control" type="text" formControlName="username" placeholder="Enter username" />
+              @if (employeeForm.controls.username.touched && employeeForm.controls.username.invalid) { <small class="text-danger">Username wajib diisi.</small> }
+            </div>
+
+            <div class="col-md-6">
+              <label for="status" class="form-label fw-semibold">Status</label>
+              <div class="dropdown position-relative" (click)="$event.stopPropagation()">
+                <button
+                  id="status"
+                  class="form-select text-start"
+                  type="button"
+                  role="combobox"
+                  aria-haspopup="listbox"
+                  [attr.aria-expanded]="statusDropdownOpen"
+                  aria-controls="status-options"
+                  (click)="toggleStatusDropdown()"
+                  (keydown.escape)="statusDropdownOpen = false">
+                  {{ employeeForm.controls.status.value || 'Select status' }}
+                </button>
+                @if (statusDropdownOpen) {
+                  <div class="dropdown-menu show w-100 p-2 shadow">
+                    <div id="status-options" role="listbox" aria-label="Employee status">
+                      @for (status of statuses; track status) {
+                        <button
+                          class="btn btn-light w-100 text-start mb-1"
+                          type="button"
+                          role="option"
+                          [attr.aria-selected]="employeeForm.controls.status.value === status"
+                          [class.active]="employeeForm.controls.status.value === status"
+                          (click)="selectStatus(status)">
+                          {{ status }}
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+              @if (employeeForm.controls.status.touched && employeeForm.controls.status.invalid) { <small class="text-danger">Status wajib dipilih.</small> }
+            </div>
+
+            <div class="col-md-6">
+              <label for="firstName" class="form-label fw-semibold">First name</label>
+              <input id="firstName" class="form-control" type="text" formControlName="firstName" placeholder="Enter first name" />
+              @if (employeeForm.controls.firstName.touched && employeeForm.controls.firstName.invalid) { <small class="text-danger">First name wajib diisi.</small> }
+            </div>
+
+            <div class="col-md-6">
+              <label for="lastName" class="form-label fw-semibold">Last name</label>
+              <input id="lastName" class="form-control" type="text" formControlName="lastName" placeholder="Enter last name" />
+              @if (employeeForm.controls.lastName.touched && employeeForm.controls.lastName.invalid) { <small class="text-danger">Last name wajib diisi.</small> }
+            </div>
+
+            <div class="col-md-6">
+              <label for="email" class="form-label fw-semibold">Email address</label>
+              <input id="email" class="form-control" type="email" formControlName="email" placeholder="name@example.com" />
+              @if (employeeForm.controls.email.touched && employeeForm.controls.email.invalid) { <small class="text-danger">Masukkan format email yang valid.</small> }
+            </div>
+
+            <div class="col-md-6">
+              <label for="birthDate" class="form-label fw-semibold">Birth date</label>
+              <input
+                id="birthDate"
+                #birthDatePicker="bsDatepicker"
+                class="form-control"
+                type="text"
+                formControlName="birthDate"
+                bsDatepicker
+                placement="top"
+                triggers="manual"
+                [bsConfig]="datepickerConfig"
+                [maxDate]="today"
+                (click)="birthDatePicker.show()"
+                placeholder="YYYY-MM-DD"
+                autocomplete="off"
+                readonly
+                aria-haspopup="dialog" />
+              @if (employeeForm.controls.birthDate.touched && employeeForm.controls.birthDate.errors?.['futureDate']) { <small class="text-danger">Tanggal lahir tidak boleh melebihi hari ini.</small> }
+              @if (employeeForm.controls.birthDate.touched && employeeForm.controls.birthDate.errors?.['required']) { <small class="text-danger">Tanggal lahir wajib diisi.</small> }
+            </div>
+
+            <div class="col-md-6">
+              <label for="basicSalary" class="form-label fw-semibold">Basic salary (IDR)</label>
+              <input
+                id="basicSalary"
+                class="form-control"
+                type="text"
+                inputmode="numeric"
+                [value]="salaryDisplay"
+                (input)="onSalaryInput($event)"
+                placeholder="Rp 0"
+                aria-describedby="basicSalaryHint" />
+              <small id="basicSalaryHint" class="form-text">Contoh format Rupiah: Rp 1.000.000</small>
+              @if (employeeForm.controls.basicSalary.touched && employeeForm.controls.basicSalary.invalid) { <small class="text-danger">Salary harus berupa angka lebih dari 0.</small> }
+            </div>
+
+            <div class="col-md-6">
+              <label for="group" class="form-label fw-semibold">Group</label>
+              <div class="dropdown position-relative" (click)="$event.stopPropagation()">
+                <button
+                  id="group"
+                  class="form-select text-start"
+                  type="button"
+                  role="combobox"
+                  aria-haspopup="listbox"
+                  [attr.aria-expanded]="groupDropdownOpen"
+                  aria-controls="group-options"
+                  (click)="toggleGroupDropdown()">
+                  {{ employeeForm.controls.group.value || 'Select a group' }}
+                </button>
+                @if (groupDropdownOpen) {
+                  <div class="dropdown-menu show w-100 p-2 shadow">
+                    <input
+                      class="form-control form-control-sm mb-2"
+                      type="search"
+                      [(ngModel)]="groupSearch"
+                      [ngModelOptions]="{ standalone: true }"
+                      placeholder="Search groups..."
+                      aria-label="Search groups" />
+                    <div id="group-options" class="group-options" role="listbox" aria-label="Employee groups">
+                      @for (group of filteredGroups; track group) {
+                        <button
+                          class="btn btn-light w-100 text-start mb-1"
+                          type="button"
+                          role="option"
+                          [attr.aria-selected]="employeeForm.controls.group.value === group"
+                          [class.active]="employeeForm.controls.group.value === group"
+                          (click)="selectGroup(group)">
+                          {{ group }}
+                        </button>
+                      }
+                      @if (!filteredGroups.length) {
+                        <p class="small text-body-secondary p-2 mb-0">No groups found.</p>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+              @if (employeeForm.controls.group.touched && employeeForm.controls.group.invalid) { <small class="text-danger">Group wajib dipilih.</small> }
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Description (date and time)</label>
+              <div class="row g-2">
+                <div class="col-12 col-sm-6">
+                  <label for="descriptionDate" class="form-label small text-body-secondary">Date</label>
+                  <input
+                    id="descriptionDate"
+                    #descriptionDatePicker="bsDatepicker"
+                    class="form-control"
+                    type="text"
+                    formControlName="descriptionDate"
+                    bsDatepicker
+                    placement="top"
+                    triggers="manual"
+                    [bsConfig]="datepickerConfig"
+                    (click)="descriptionDatePicker.show()"
+                    placeholder="YYYY-MM-DD"
+                    autocomplete="off"
+                    readonly
+                    aria-haspopup="dialog" />
+                  @if (employeeForm.controls.descriptionDate.touched && employeeForm.controls.descriptionDate.invalid) { <small class="text-danger">Date wajib diisi.</small> }
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label for="descriptionTime" class="form-label small text-body-secondary">Time</label>
+                  <div class="position-relative" (click)="$event.stopPropagation()">
+                    <input
+                      id="descriptionTime"
+                      class="form-control"
+                      type="text"
+                      [value]="descriptionTimeDisplay"
+                      (click)="timePickerOpen = true"
+                      (keydown.escape)="timePickerOpen = false"
+                      placeholder="HH:MM"
+                      autocomplete="off"
+                      readonly
+                      [attr.aria-expanded]="timePickerOpen"
+                      aria-haspopup="dialog"
+                      aria-controls="description-time-picker" />
+                    @if (timePickerOpen) {
+                      <div id="description-time-picker" class="time-picker-popover bg-white border rounded shadow p-3" role="dialog" aria-label="Select time">
+                        <timepicker
+                          formControlName="descriptionTime"
+                          [showMeridian]="false"
+                          [showSeconds]="false"
+                          [showSpinners]="true"
+                          [minuteStep]="1" />
+                        <div class="d-flex justify-content-end mt-2">
+                          <button type="button" class="btn btn-primary btn-sm" (click)="timePickerOpen = false">Done</button>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                  @if (employeeForm.controls.descriptionTime.touched && employeeForm.controls.descriptionTime.invalid) { <small class="text-danger">Time wajib diisi.</small> }
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="card-footer bg-white d-flex justify-content-end gap-2 p-3 p-md-4">
+            <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Employee</button>
+          </footer>
+        </section>
+      </form>
+    </div>
+  </div>
+</main>

@@ -1,0 +1,22 @@
+.employee-row {
+  cursor: pointer;
+}
+
+.employee-row:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -2px;
+}
+
+.employee-notification {
+  z-index: 1085;
+  max-width: min(24rem, calc(100vw - 2rem));
+}
+
+.employee-action-btn {
+  width: 4.5rem;
+}
+
+.employee-status-badge {
+  width: 4.5rem;
+  text-align: center;
+}

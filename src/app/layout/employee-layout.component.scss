@@ -1,0 +1,22 @@
+.admin-avatar {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+@media (min-width: 576px) {
+  .admin-avatar {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .employee-sidebar {
+    --bs-offcanvas-width: min(82vw, 300px);
+  }
+}
